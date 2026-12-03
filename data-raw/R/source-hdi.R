@@ -7,8 +7,18 @@ parse_hdi <- function(path, discovery) {
   }
   reference_year <- max(as.integer(sub("^hdi_", "", hdi_columns)))
   score <- suppressWarnings(as.numeric(raw[[paste0("hdi_", reference_year)]]))
+  # UNDP CSVs can contain legacy Western European bytes (e.g. f4 for
+  # o-circumflex). Keep valid UTF-8 and decode legacy releases explicitly
+  # so R's package data check sees marked strings without losing accents.
+  countries <- iconv(raw$country, from = "UTF-8", to = "UTF-8")
+  if (any(is.na(countries) & !is.na(raw$country))) {
+    countries <- iconv(raw$country, from = "CP1252", to = "UTF-8")
+  }
+  if (any(is.na(countries) & !is.na(raw$country))) {
+    stop("HDI country names could not be decoded as UTF-8 or CP1252.", call. = FALSE)
+  }
   data <- data.frame(
-    source_country = raw$country,
+    source_country = countries,
     iso3 = raw$iso3,
     score = score,
     score_label = NA_character_,
