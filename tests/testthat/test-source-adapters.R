@@ -223,6 +223,28 @@ test_that("HDI CSV selects the latest HDI year and drops aggregates", {
   expect_identical(parsed$reference_period, "2023")
 })
 
+test_that("HDI CSV preserves country labels from UTF-8 and CP1252 releases", {
+  skip_if_not(pipeline_available, "data-raw pipeline is excluded from the built package")
+  countries <- c("C\u00f4te d'Ivoire", "T\u00fcrkiye")
+  rows <- c(
+    "country,iso3,hdi_2023",
+    paste(countries, c("CIV", "TUR"), c(0.55, 0.85), sep = ",")
+  )
+  discovery <- fixture_discovery(
+    "hdi", "https://example.org/2025_HDR/HDR25_Composite_indices_complete_time_series.csv"
+  )
+  for (encoding in c("UTF-8", "CP1252")) {
+    path <- tempfile(fileext = ".csv")
+    writeLines(iconv(rows, from = "UTF-8", to = encoding), path, useBytes = TRUE)
+    parsed <- parse_hdi(path, discovery)
+    expect_identical(parsed$data$source_country, countries)
+    expect_identical(Encoding(parsed$data$source_country), rep("UTF-8", 2L))
+    expect_identical(parsed$data$iso3, c("CIV", "TUR"))
+    expect_equal(parsed$data$score, c(0.55, 0.85))
+    unlink(path)
+  }
+})
+
 test_that("Global MPI workbook preserves country-specific survey years", {
   skip_if_not(pipeline_available, "data-raw pipeline is excluded from the built package")
   raw <- matrix("", nrow = 10L, ncol = 4L)
