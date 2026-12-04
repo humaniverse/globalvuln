@@ -1,0 +1,10 @@
+file: humanitarian_indices.rds
+file_size: 54415
+pin_hash: 8fb825818a68d809
+type: rds
+title: 'humanitarian_indices: a pinned 5460 x 25 data frame'
+description: Approved historical globalvuln index data
+tags: ~
+urls: ~
+created: 20261204T060558Z
+api_version: 1
